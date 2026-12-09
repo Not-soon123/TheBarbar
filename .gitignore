@@ -1,0 +1,19 @@
+# Installed packages: recreated by running "npm install", so never upload them
+node_modules/
+
+# The built website: recreated by running "npm run build"
+dist/
+
+# Log files
+npm-debug.log*
+*.log
+
+# Secret settings (for example passwords or API keys if you add a backend later)
+.env
+.env.*
+
+# Editor and computer files
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

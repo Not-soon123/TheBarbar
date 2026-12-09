@@ -1,0 +1,270 @@
+/* ===== index.css: all the styling. Read it top to bottom. ===== */
+
+/* 1. COLORS: variables so we can reuse them with var(--name) */
+:root {
+  --gold: #c9971c;                      /* main gold (buttons, underline) */
+  --gold-light: #f2cf6a;                /* light gold: used inside button gradients */
+  --gold-text: #8a6500;                 /* darker gold for TEXT, so it is readable on a bright background */
+  --text: #241f17;                      /* main text color (dark, because the background is bright now) */
+  --muted: #5e5648;                     /* softer text color */
+  --glass: rgba(255, 255, 255, 0.55);   /* white frosted glass panels. Higher number = more solid */
+  --line: rgba(60, 45, 10, 0.14);       /* thin border color */
+}
+
+/* 2. RESET: remove the browser's default spacing */
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+  font-family: "Poppins", sans-serif;
+  color: var(--text);
+  min-height: 100vh;
+  background: #ffffff;
+}
+
+/* 3. BLURRED BACKGROUND
+   ::before makes an extra layer behind the page (position: fixed + z-index: -1).
+   The picture goes on that layer, and filter: blur() softens ONLY the picture, not the text. */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;                 /* stretch to all four screen edges */
+  z-index: -1;              /* put it behind everything */
+  background:
+    url("/bg.jpg") center / cover,                                  /* OPTIONAL: your own bright photo in public/bg.jpg */
+    radial-gradient(circle at 12% 18%, #f5d77a 0, transparent 45%), /* golden blob, top left */
+    radial-gradient(circle at 88% 12%, #fbeab8 0, transparent 40%), /* pale golden blob, top right */
+    radial-gradient(circle at 80% 88%, #f0cc66 0, transparent 48%), /* golden blob, bottom right */
+    #ffffff;                                                        /* the second color: white */
+  filter: blur(14px);       /* bigger number = blurrier */
+  transform: scale(1.1);    /* zoom a little so blurred edges don't show */
+}
+
+button { font: inherit; color: inherit; cursor: pointer; background: none; border: none; }
+:focus-visible { outline: 2px solid var(--gold-light); outline-offset: 3px; } /* keyboard focus ring */
+.gold { color: var(--gold-text); }
+.muted { color: var(--muted); font-size: 0.92rem; line-height: 1.5; }
+
+/* 4. GLASS: one reusable look for every panel.
+   backdrop-filter blurs whatever is BEHIND the panel (the frosted-glass effect). */
+.glass {
+  background: var(--glass);
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  backdrop-filter: blur(16px);
+  box-shadow: 0 12px 40px rgba(90, 60, 0, 0.12);
+}
+
+/* 5. HEADER: full-width bar at the top. It stays visible while you scroll (position: sticky). */
+.header {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  border-bottom: 1px solid var(--line);   /* thin line under the bar */
+}
+/* The frosted background lives on its own layer behind the header content */
+.header::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: rgba(255, 255, 255, 0.6);
+  backdrop-filter: blur(16px);
+}
+
+/* header-inner is a GRID with 3 columns: logo | menu | buttons.
+   "auto" = only as wide as the content, "1fr" = take all the leftover space. */
+.header-inner {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 24px;
+  width: min(1080px, 92%);
+  height: 68px;
+  margin: 0 auto;                         /* centers the content */
+}
+
+.logo { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 1.15rem; }
+.logo-mark {                              /* gold square behind the scissors icon */
+  width: 34px; height: 34px; border-radius: 10px;
+  display: grid; place-items: center;
+  color: #151515; background: linear-gradient(135deg, var(--gold-light), var(--gold));
+}
+
+.menu { display: flex; justify-content: center; gap: 6px; }
+.menu button {
+  position: relative;                     /* lets the underline (::after) sit inside the button */
+  padding: 8px 16px;
+  font-size: 0.92rem;
+  color: var(--muted);
+  transition: color 0.2s;
+}
+.menu button:hover { color: var(--text); }
+.menu button.active { color: var(--gold-text); }
+.menu button.active::after {              /* the gold underline under the current page */
+  content: "";
+  position: absolute;
+  left: 16px; right: 16px; bottom: -14px;
+  height: 2px;
+  background: var(--gold);
+}
+
+.header-actions { display: flex; align-items: center; gap: 10px; }
+.menu-toggle { display: none; }   /* hidden on desktop; the phone section at the bottom shows it */
+.drawer { display: contents; }    /* "contents" = this wrapper disappears, its children join the header grid */
+.backdrop { display: none; }
+.user-name { font-size: 0.9rem; color: var(--muted); margin-right: 4px; }
+
+/* 6. HERO: big welcome text on the home page */
+.hero {
+  display: grid;            /* grid = rows and columns. Here: one column of text */
+  gap: 18px;
+  justify-items: start;     /* align items to the left */
+  align-content: center;
+  min-height: 65vh;
+  width: min(1080px, 92%);
+  margin: 0 auto;
+}
+.hero-sub { color: var(--gold-text); font-weight: 500; }
+.hero h1 { font-size: clamp(2.6rem, 6vw, 5rem); line-height: 1.05; max-width: 780px; }
+.hero-text { max-width: 520px; font-size: 1.1rem; line-height: 1.6; color: var(--text); }
+
+/* 7. BENTO GRID (home page tiles): 3 equal columns. "span 2" makes a tile 2 columns wide. */
+.bento {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);   /* 1fr = one equal share of the space */
+  gap: 16px;
+  width: min(1080px, 92%);
+  margin: 0 auto 60px;
+}
+.tile { padding: 24px; display: grid; gap: 8px; align-content: start; justify-items: start; }
+.tile-wide { grid-column: span 2; }
+.tile i { font-size: 22px; color: var(--gold-text); }
+.tile p { color: var(--muted); font-size: 0.92rem; }
+
+/* 8. BUTTONS */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 13px 26px;
+  border-radius: 999px;
+  font-weight: 600;
+  color: #151515;
+  background: linear-gradient(135deg, var(--gold-light), var(--gold));
+  transition: transform 0.2s;
+}
+.btn:hover:not(:disabled) { transform: translateY(-2px); }  /* lift on hover */
+.btn:disabled { opacity: 0.4; cursor: not-allowed; }
+.btn.small { padding: 9px 18px; font-size: 0.88rem; }
+.btn.ghost { background: rgba(255, 255, 255, 0.45); color: var(--text); border: 1px solid var(--line); }
+.link { color: var(--gold-text); text-decoration: underline; }
+.button-row { display: flex; gap: 10px; }
+
+/* 9. PAGES */
+.page { width: min(1080px, 92%); margin: 0 auto; padding: 48px 0 70px; display: grid; gap: 18px; }
+.page.narrow { width: min(480px, 92%); }
+.page h2 { font-size: clamp(1.7rem, 3vw, 2.2rem); }
+
+/* 10. CARDS GRID: auto-fit makes as many columns as fit (each at least 230px wide).
+   Resize the window and the columns rearrange by themselves. No media query needed! */
+.cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 18px; }
+.card { padding: 22px; display: grid; gap: 10px; align-content: start; justify-items: start; transition: transform 0.25s; }
+.card:hover { transform: translateY(-5px); }
+.card .btn { margin-top: 6px; }
+
+.avatar {
+  width: 58px; height: 58px; border-radius: 50%;
+  display: grid; place-items: center;       /* center the letter horizontally + vertically */
+  font-size: 1.5rem; font-weight: 700; color: #151515;
+  background: linear-gradient(135deg, var(--gold-light), var(--gold));
+}
+.icon-box {
+  width: 48px; height: 48px; border-radius: 14px;
+  display: grid; place-items: center;
+  font-size: 22px; color: var(--gold-text); background: rgba(201, 151, 28, 0.18);
+}
+
+/* Status badges: a small colored dot (::before) + colored text */
+.badge { display: inline-flex; align-items: center; gap: 7px; padding: 5px 13px; border-radius: 999px; font-size: 0.78rem; font-weight: 600; }
+.badge::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+.badge.available { color: #17703c; background: rgba(46, 160, 90, 0.18); }
+.badge.busy { color: #8f5400; background: rgba(210, 140, 20, 0.2); }
+.badge.off { color: #5c5c5c; background: rgba(120, 120, 120, 0.18); }
+
+/* 11. BOOKING PAGE: two columns, form is a bit wider than the appointments list */
+.booking-layout { display: grid; grid-template-columns: 1.2fr 1fr; gap: 20px; align-items: start; }
+.appointments { display: grid; gap: 12px; }
+.appointment { padding: 16px 18px; display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+
+/* 12. FORMS */
+.form { padding: 24px; display: grid; gap: 16px; }
+label { display: grid; gap: 6px; font-size: 0.88rem; color: var(--muted); }
+input, select {
+  padding: 12px 14px; border-radius: 12px; font: inherit; color: var(--text);
+  border: 1px solid var(--line); background: rgba(255, 255, 255, 0.7);
+}
+input:focus, select:focus { outline: none; border-color: var(--gold); }
+select option { color: #111; }
+input[type="date"] { color-scheme: light; }
+
+/* Time slots: a grid of 4 equal columns */
+.slots { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 6px; }
+.slot { padding: 9px 0; border: 1px solid var(--line); border-radius: 12px; background: rgba(255, 255, 255, 0.6); }
+.slot:hover:not(:disabled) { background: rgba(255, 255, 255, 0.95); }
+.slot.selected { background: var(--gold); color: #151515; font-weight: 600; border-color: transparent; }
+.slot:disabled { opacity: 0.3; text-decoration: line-through; cursor: not-allowed; }
+.error { color: #c0392b; }
+.success { color: #17703c; }
+
+/* 13. SMALL SCREENS: below 800px, switch to one column */
+@media (max-width: 800px) {
+  .bento, .booking-layout { grid-template-columns: 1fr; }
+  .tile-wide { grid-column: span 1; }
+
+  /* ----- Header on phones: logo on the left, hamburger button on the right ----- */
+  .header-inner { grid-template-columns: 1fr auto; height: auto; padding: 9px 0; }
+  .menu-toggle {
+    display: grid; place-items: center;          /* show the button, icon in the middle */
+    width: 42px; height: 42px; border-radius: 12px; font-size: 1.2rem;
+    border: 1px solid var(--line);
+  }
+
+  /* ----- The side drawer: a small panel fixed to the right edge of the screen ----- */
+  .drawer {
+    display: grid; gap: 14px; align-content: start;
+    position: fixed;                             /* fixed = stays in place, ignores the page layout */
+    top: 68px; right: 0;                         /* just under the header, stuck to the right edge */
+    width: clamp(170px, 45vw, 240px);            /* about half the phone width, never too wide */
+    max-height: 70vh;                            /* about 70% of the screen height */
+    overflow-y: auto;
+    padding: 14px;
+    z-index: 12;
+    background: rgba(255, 255, 255, 0.8);
+    border: 1px solid var(--line); border-right: none;
+    border-radius: 20px 0 0 20px;                /* round only the left corners */
+    backdrop-filter: blur(18px);
+    box-shadow: 0 12px 40px rgba(90, 60, 0, 0.18);
+    /* Closed state: pushed off the right edge and hidden */
+    transform: translateX(110%);
+    visibility: hidden;
+    transition: transform 0.3s ease, visibility 0.3s;
+  }
+  /* Open state: React added the "open" class, so slide it back to its normal place */
+  .header-inner.open .drawer { transform: translateX(0); visibility: visible; }
+
+  /* Soft layer over the page while the drawer is open. Tapping it closes the drawer. */
+  .header-inner.open .backdrop { display: block; position: fixed; inset: 0; z-index: 11; background: rgba(0, 0, 0, 0.2); }
+
+  .menu { display: grid; gap: 4px; }             /* links stacked in one column */
+  .menu button { padding: 12px 12px; text-align: left; border-radius: 12px; }   /* big tap targets */
+  .menu button.active { background: rgba(201, 151, 28, 0.2); }                  /* highlight the current page */
+  .menu button.active::after { display: none; }                                 /* no underline on phones */
+
+  .header-actions { display: grid; gap: 8px; padding-top: 12px; border-top: 1px solid var(--line); }
+  .header-actions .btn { width: 100%; }
+  .user-name { text-align: center; }
+}
+
+/* Skip the slide animation for people who turned animations off in their system */
+@media (prefers-reduced-motion: reduce) { .drawer { transition: none; } }
