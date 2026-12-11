@@ -1,38 +1,39 @@
-// ===== Barbers.jsx: shows every barber and whether they are free =====
-import { barbers, statusLabel } from "../data.js"; // the fake data lives in data.js
+// ===== Barbers.jsx: all barbers, with a filter for who is free right now =====
+import { useState } from "react";
+import { barbers } from "../data.js";
+import BarberCard from "../components/BarberCard.jsx";
 
 function Barbers({ goTo }) {
+  const [filter, setFilter] = useState("all");   // "all" or "available"
+  const availableCount = barbers.filter((b) => b.status === "available").length;
+  const shown = filter === "all" ? barbers : barbers.filter((b) => b.status === "available");
+
   return (
-    <section className="page">
-      <h2>Our barbers</h2>
-      <p className="muted">Check who is free right now, then book your barber.</p>
-
-      {/* "cards" is a CSS grid. Each barber becomes one card. */}
-      <div className="cards">
-        {/* .map() loops over the array and returns one card for each barber */}
-        {barbers.map((barber) => (
-          // "key" helps React tell the cards apart. It must be unique.
-          <article className="glass card" key={barber.id}>
-            {/* barber.name[0] is the first letter of the name */}
-            <div className="avatar">{barber.name[0]}</div>
-            <h3>{barber.name}</h3>
-            <p className="muted">{barber.role} - {barber.specialty}</p>
-
-            {/* The status text ("available") is also used as a CSS class to pick the badge color */}
-            <span className={"badge " + barber.status}>{statusLabel[barber.status]}</span>
-
-            {/* disabled = the button can't be clicked (barber has a day off) */}
-            <button
-              className="btn small"
-              disabled={barber.status === "off"}
-              onClick={() => goTo("booking", { barberId: barber.id })}
-            >
-              Book {barber.name}
-            </button>
-          </article>
-        ))}
+    <>
+      <div className="page-head">
+        <div className="wrap">
+          <p className="eyebrow">The Team</p>
+          <h1>Our Barbers</h1>
+          <p className="muted">Check who is free right now, then book your barber.</p>
+        </div>
       </div>
-    </section>
+
+      <section className="section">
+        <div className="wrap">
+          <div className="chips">
+            <button className={filter === "all" ? "chip active" : "chip"} onClick={() => setFilter("all")}>
+              All barbers ({barbers.length})
+            </button>
+            <button className={filter === "available" ? "chip active" : "chip"} onClick={() => setFilter("available")}>
+              Available now ({availableCount})
+            </button>
+          </div>
+          <div className="barbers">
+            {shown.map((barber) => <BarberCard key={barber.id} barber={barber} goTo={goTo} />)}
+          </div>
+        </div>
+      </section>
+    </>
   );
 }
 

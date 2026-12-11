@@ -53,6 +53,9 @@ function Booking({ user, goTo, bookings, setBookings, choice }) {
     setBookings(bookings.filter((b) => b.id !== id));
   }
 
+  // The design the user picked (or undefined if none yet). Used for the price summary below.
+  const selectedDesign = designs.find((d) => String(d.id) === String(designId));
+
   // Only show this user's bookings
   const myBookings = bookings.filter((b) => b.userEmail === user.email);
 
@@ -68,7 +71,7 @@ function Booking({ user, goTo, bookings, setBookings, choice }) {
 
       {/* booking-layout = a 2-column CSS grid (form | appointments) */}
       <div className="booking-layout">
-        <form className="glass form" onSubmit={handleSubmit}>
+        <form className="form" onSubmit={handleSubmit}>
           <label>Barber
             <select value={barberId} onChange={(e) => { setBarberId(e.target.value); setMessage(""); }} required>
               <option value="">Select a barber</option>
@@ -98,6 +101,12 @@ function Booking({ user, goTo, bookings, setBookings, choice }) {
           {barberId && date && (
             <div>
               <p className="muted">Time</p>
+              {/* Legend: explains the three states of a time button */}
+              <div className="legend">
+                <span><i className="dot free"></i> Available</span>
+                <span><i className="dot chosen"></i> Selected</span>
+                <span><i className="dot taken"></i> Unavailable</span>
+              </div>
               <div className="slots">
                 {timeSlots.map((slot) => (
                   <button
@@ -114,6 +123,14 @@ function Booking({ user, goTo, bookings, setBookings, choice }) {
             </div>
           )}
 
+          {/* Price summary: only shows after a design is chosen ("&&" = show only if true) */}
+          {selectedDesign && (
+            <div className="summary">
+              <span>{selectedDesign.name} - {selectedDesign.minutes} min</span>
+              <strong>{selectedDesign.price} {CURRENCY}</strong>
+            </div>
+          )}
+
           <button className="btn" type="submit" disabled={time === ""}>Confirm booking</button>
           {message && <p className="success">{message}</p>}
         </form>
@@ -122,7 +139,7 @@ function Booking({ user, goTo, bookings, setBookings, choice }) {
           <h3>Your appointments</h3>
           {myBookings.length === 0 && <p className="muted">Nothing booked yet.</p>}
           {myBookings.map((b) => (
-            <div className="glass appointment" key={b.id}>
+            <div className="appointment" key={b.id}>
               <div>
                 <strong>{nameOf(designs, b.designId)}</strong> with {nameOf(barbers, b.barberId)}
                 <p className="muted">{b.date} at {b.time}</p>

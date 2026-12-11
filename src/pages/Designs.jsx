@@ -1,29 +1,26 @@
-// ===== Designs.jsx: the list of haircut designs people can choose =====
-import { designs, CURRENCY } from "../data.js";
+// ===== Designs.jsx: the service catalogue (photo, name, description, price, duration) =====
+import { designs } from "../data.js";
+import ServiceCard from "../components/ServiceCard.jsx";
 
 function Designs({ goTo }) {
   return (
-    <section className="page">
-      <h2>Available designs</h2>
-      <p className="muted">Choose a style first, then pick your barber and time.</p>
-
-      <div className="cards">
-        {designs.map((design) => (
-          <article className="glass card" key={design.id}>
-            <i className={"fa-solid " + design.icon + " icon-box"}></i>
-            <h3>{design.name}</h3>
-            <p className="muted">{design.desc}</p>
-            <p>
-              <strong className="gold">{design.price} {CURRENCY}</strong> - {design.minutes} min
-            </p>
-            {/* Sends the user to the booking page with this design already selected */}
-            <button className="btn small" onClick={() => goTo("booking", { designId: design.id })}>
-              Choose this design
-            </button>
-          </article>
-        ))}
+    <>
+      <div className="page-head">
+        <div className="wrap">
+          <p className="eyebrow">Services</p>
+          <h1>Haircuts &amp; Services</h1>
+          <p className="muted">Choose a style first, then pick your barber and time.</p>
+        </div>
       </div>
-    </section>
+
+      <section className="section">
+        <div className="wrap">
+          <div className="services">
+            {designs.map((design) => <ServiceCard key={design.id} design={design} goTo={goTo} />)}
+          </div>
+        </div>
+      </section>
+    </>
   );
 }
 

@@ -51,7 +51,7 @@ function Auth({ mode, onSuccess, goTo }) {
     <section className="page narrow">
       <h2>{isSignup ? "Create your account" : "Welcome back"}</h2>
 
-      <form className="glass form" onSubmit={handleSubmit}>
+      <form className="form" onSubmit={handleSubmit}>
         {/* Only show the name box on the sign up page */}
         {isSignup && (
           <label>Full name

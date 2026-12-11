@@ -5,6 +5,7 @@ import Barbers from "./pages/Barbers.jsx";
 import Designs from "./pages/Designs.jsx";
 import Booking from "./pages/Booking.jsx";
 import Auth from "./pages/Auth.jsx";
+import { BUSINESS } from "./data.js";
 
 // Reads a saved value from the browser's storage. If nothing is saved yet, use the fallback.
 function readFromStorage(key, fallback) {
@@ -61,8 +62,8 @@ function App() {
 
   // Runs when the finger lifts off: compare the end position with the start position.
   function handleTouchEnd(event) {
-    // Ignore swipes on form fields (for example while choosing a date)
-    if (event.target.closest("input, select, textarea")) {
+    // Ignore swipes on form fields and on the sideways-scrolling lists (barbers and services)
+    if (event.target.closest("input, select, textarea, .services, .barbers")) {
       return;
     }
     const touch = event.changedTouches[0];                // the finger that just lifted
@@ -87,37 +88,33 @@ function App() {
   return (
     <div onTouchStart={handleTouchStart} onTouchEnd={handleTouchEnd}>
       <header className="header">
-        {/* header-inner keeps the content centered and not too wide.
-            When menuOpen is true it also gets the class "open", which the CSS uses on phones. */}
-        <div className={menuOpen ? "header-inner open" : "header-inner"}>
-          {/* LEFT: logo (click it to go home) */}
-          <button className="logo" onClick={() => goTo("home")}>
-            <span className="logo-mark"><i className="fa-solid fa-scissors"></i></span>
-            BarberWeb
+        {/* header-inner = logo | links | buttons. When menuOpen is true it also gets the class "open" (used on phones). */}
+        <div className={menuOpen ? "header-inner wrap open" : "header-inner wrap"}>
+          {/* BRAND: scissors icon + two-line wordmark (click to go home) */}
+          <button className="brand" onClick={() => goTo("home")} aria-label="Gentleman's Barbershop, home">
+            <span className="brand-icon"><i className="fa-solid fa-scissors"></i></span>
+            <span className="brand-text">
+              <span className="brand-name">Gentleman's</span>
+              <span className="brand-sub">Barbershop</span>
+            </span>
           </button>
 
-          {/* Hamburger button: hidden on desktop, shown on phones (see index.css).
-              "!menuOpen" means "the opposite of menuOpen", so each tap opens or closes the drawer. */}
+          {/* Hamburger button: only visible on phones and tablets */}
           <button className="menu-toggle" aria-label="Menu" aria-expanded={menuOpen} onClick={() => setMenuOpen(!menuOpen)}>
             <i className={menuOpen ? "fa-solid fa-xmark" : "fa-solid fa-bars"}></i>
           </button>
 
-          {/* Dark layer behind the drawer on phones. Tapping it closes the drawer. */}
+          {/* Layer behind the drawer on phones. Tapping it closes the menu. */}
           <div className="backdrop" onClick={() => setMenuOpen(false)}></div>
 
-          {/* "drawer" holds the links AND the buttons.
-              Desktop: it is invisible (display: contents), so the 3-column grid still works.
-              Phones: it becomes a small panel that slides in from the right edge. */}
+          {/* drawer = links + buttons. Desktop: invisible wrapper. Phones: a panel sliding in from the right. */}
           <div className="drawer">
-            {/* Page links. className="active" marks the page you are on */}
             <nav className="menu">
               <button className={page === "home" ? "active" : ""} onClick={() => goTo("home")}>Home</button>
               <button className={page === "barbers" ? "active" : ""} onClick={() => goTo("barbers")}>Barbers</button>
-              <button className={page === "designs" ? "active" : ""} onClick={() => goTo("designs")}>Designs</button>
-              <button className={page === "booking" ? "active" : ""} onClick={() => goTo("booking")}>Book</button>
+              <button className={page === "designs" ? "active" : ""} onClick={() => goTo("designs")}>Services</button>
             </nav>
 
-            {/* Different buttons depending on whether someone is logged in */}
             <div className="header-actions">
               {user ? (
                 <>
@@ -127,9 +124,11 @@ function App() {
               ) : (
                 <>
                   <button className="btn ghost small" onClick={() => goTo("login")}>Log in</button>
-                  <button className="btn small" onClick={() => goTo("signup")}>Sign up</button>
+                  <button className="btn ghost small" onClick={() => goTo("signup")}>Sign up</button>
                 </>
               )}
+              {/* The booking button is solid bronze so it stands out */}
+              <button className="btn small" onClick={() => goTo("booking")}>Book Now</button>
             </div>
           </div>
         </div>
@@ -150,6 +149,45 @@ function App() {
           />
         )}
       </main>
+
+      {/* FOOTER on every page */}
+      <footer className="footer">
+        <div className="wrap footer-grid">
+          <div>
+            <p className="footer-brand">{BUSINESS.name}</p>
+            <p className="muted">Precision cuts. Timeless style.</p>
+            {/* Social links are placeholders: put the real links in data.js */}
+            <div className="social">
+              {BUSINESS.social.map((s) => (
+                <a key={s.label} href={s.url} aria-label={s.label} target="_blank" rel="noreferrer">
+                  <i className={"fa-brands " + s.icon}></i>
+                </a>
+              ))}
+            </div>
+          </div>
+          <div>
+            <h4>Explore</h4>
+            <button className="footer-link" onClick={() => goTo("barbers")}>Barbers</button>
+            <button className="footer-link" onClick={() => goTo("designs")}>Services</button>
+            <button className="footer-link" onClick={() => goTo("booking")}>Book an appointment</button>
+          </div>
+          <div>
+            <h4>Contact</h4>
+            <p className="muted">{BUSINESS.address}</p>
+            <p className="muted">{BUSINESS.phone}</p>
+            <p className="muted">{BUSINESS.email}</p>
+          </div>
+        </div>
+        <p className="wrap copyright">&copy; {new Date().getFullYear()} {BUSINESS.name}. All rights reserved.</p>
+      </footer>
+
+      {/* WhatsApp button, fixed in the corner. The number is a placeholder in data.js */}
+      {/* Hidden on the booking and login pages so it never covers a form button */}
+      {page !== "booking" && page !== "login" && page !== "signup" && (
+        <a className="whatsapp" href={"https://wa.me/" + BUSINESS.whatsapp} target="_blank" rel="noreferrer" aria-label="Chat on WhatsApp">
+          <i className="fa-brands fa-whatsapp"></i>
+        </a>
+      )}
     </div>
   );
 }
